@@ -1,10 +1,12 @@
+
 'use client';
 
-import { MapContainer, TileLayer, Marker, Polyline, Tooltip } from 'react-leaflet';
-import { divIcon } from 'leaflet';
+import { MapContainer, TileLayer, Marker, Polyline, Tooltip, useMap } from 'react-leaflet';
+import { divIcon, type Map } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Plane } from 'lucide-react';
 import type { Drone } from '@/lib/data';
+import { useEffect, useRef } from 'react';
 
 type SimulatedDrone = Drone & {
   position: [number, number];
@@ -25,10 +27,7 @@ function useMapCenter(drones: SimulatedDrone[]): [number, number] {
     return [avgLat, avgLng];
 }
 
-export default function FleetMap({ drones }: FleetMapProps) {
-  const mapCenter = useMapCenter(drones);
-
-  const droneIcon = divIcon({
+const droneIcon = divIcon({
     html: renderToStaticMarkup(
         <div className="relative">
             <Plane className="size-6 text-primary -rotate-45" />
@@ -37,30 +36,45 @@ export default function FleetMap({ drones }: FleetMapProps) {
     className: 'bg-transparent border-0',
     iconSize: [24, 24],
     iconAnchor: [12, 12],
-  });
+});
+
+function MapUpdater({ drones, center }: { drones: SimulatedDrone[], center: [number, number] }) {
+    const map = useMap();
+    useEffect(() => {
+        map.setView(center, map.getZoom(), { animate: true });
+    }, [center, map]);
+
+    return (
+        <>
+            {drones.map(drone => (
+                <Marker key={drone.id} position={drone.position} icon={droneIcon}>
+                    <Tooltip permanent direction="top" offset={[0, -10]}>
+                        <div className="font-bold">{drone.id}</div>
+                        <div>{drone.battery.toFixed(0)}%</div>
+                    </Tooltip>
+                </Marker>
+            ))}
+
+            {drones.map(drone => (
+                drone.missionPath.length > 0 && (
+                    <Polyline key={`path-${drone.id}`} positions={drone.missionPath} color="hsl(var(--primary))" weight={3} opacity={0.7} dashArray="5, 10" />
+                )
+            ))}
+        </>
+    );
+}
+
+export default function FleetMap({ drones }: FleetMapProps) {
+  const mapCenter = useMapCenter(drones);
+  const mapRef = useRef<Map>(null);
 
   return (
-    <MapContainer center={mapCenter} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
+    <MapContainer center={mapCenter} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }} ref={mapRef}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      
-      {drones.map(drone => (
-        <Marker key={drone.id} position={drone.position} icon={droneIcon}>
-            <Tooltip permanent direction="top" offset={[0, -10]}>
-                <div className="font-bold">{drone.id}</div>
-                <div>{drone.battery.toFixed(0)}%</div>
-            </Tooltip>
-        </Marker>
-      ))}
-
-      {drones.map(drone => (
-        drone.missionPath.length > 0 && (
-            <Polyline key={`path-${drone.id}`} positions={drone.missionPath} color="hsl(var(--primary))" weight={3} opacity={0.7} dashArray="5, 10" />
-        )
-      ))}
-
+      <MapUpdater drones={drones} center={mapCenter} />
     </MapContainer>
   );
 }
