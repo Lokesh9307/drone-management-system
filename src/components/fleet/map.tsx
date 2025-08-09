@@ -5,13 +5,8 @@ import { MapContainer, TileLayer, Marker, Polyline, Tooltip, useMap } from 'reac
 import { divIcon } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Plane } from 'lucide-react';
-import type { Drone } from '@/lib/data';
+import type { SimulatedDrone } from '@/app/(app)/fleet/page';
 import { useEffect, useMemo } from 'react';
-
-type SimulatedDrone = Drone & {
-  position: [number, number];
-  missionPath: [number, number][];
-};
 
 interface FleetMapProps {
   drones: SimulatedDrone[];
@@ -28,11 +23,10 @@ const droneIcon = divIcon({
     iconAnchor: [12, 12],
 });
 
-
 function MapUpdater({ drones, center }: { drones: SimulatedDrone[], center: [number, number] }) {
     const map = useMap();
     useEffect(() => {
-        map.setView(center, map.getZoom(), { animate: true });
+        map.setView(center, map.getZoom() || 13, { animate: true });
     }, [center, map]);
 
     return (
@@ -55,7 +49,6 @@ function MapUpdater({ drones, center }: { drones: SimulatedDrone[], center: [num
     );
 }
 
-// Custom hook to calculate the center of the map based on active drones
 function useMapCenter(drones: SimulatedDrone[]): [number, number] {
     return useMemo(() => {
         if (drones.length === 0) {
