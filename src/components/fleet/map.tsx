@@ -2,11 +2,11 @@
 'use client';
 
 import { MapContainer, TileLayer, Marker, Polyline, Tooltip, useMap } from 'react-leaflet';
-import { divIcon, type Map } from 'leaflet';
+import { divIcon } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Plane } from 'lucide-react';
 import type { Drone } from '@/lib/data';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 
 type SimulatedDrone = Drone & {
   position: [number, number];
