@@ -1,5 +1,6 @@
 'use client';
 
+import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -49,45 +50,53 @@ export default function AnalyticsReportPage() {
                 ))}
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Individual Flight Statistics</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Mission</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead className="text-right">Duration (min)</TableHead>
-                                <TableHead className="text-right">Distance (km)</TableHead>
-                                <TableHead className="text-right">Coverage (%)</TableHead>
-                                <TableHead>Drone ID</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {missions.map((mission) => (
-                                <TableRow key={mission.id}>
-                                    <TableCell>
-                                        <div className="font-medium">{mission.id}</div>
-                                        <div className="text-xs text-muted-foreground">{mission.name}</div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge variant={statusVariant[mission.status]} className="w-[110px] justify-center gap-2">
-                                            {statusIcons[mission.status]}
-                                            {mission.status}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell className="text-right font-mono">{mission.duration}</TableCell>
-                                    <TableCell className="text-right font-mono">{mission.distance.toFixed(1)}</TableCell>
-                                    <TableCell className="text-right font-mono">{mission.coverage.toFixed(0)}%</TableCell>
-                                    <TableCell className="font-mono">{mission.droneId}</TableCell>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Missions Map</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="aspect-video w-full overflow-hidden rounded-lg border">
+                            <Image src="https://placehold.co/1200x600.png" width={1200} height={600} alt="Map view of all missions" data-ai-hint="missions map satellite" />
+                        </div>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Individual Flight Statistics</CardTitle>
+                    </CardHeader>
+                    <CardContent className="max-h-[380px] overflow-y-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Mission</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead className="text-right">Duration (min)</TableHead>
+                                    <TableHead>Drone ID</TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+                            </TableHeader>
+                            <TableBody>
+                                {missions.map((mission) => (
+                                    <TableRow key={mission.id}>
+                                        <TableCell>
+                                            <div className="font-medium">{mission.id}</div>
+                                            <div className="text-xs text-muted-foreground">{mission.name}</div>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Badge variant={statusVariant[mission.status]} className="w-[110px] justify-center gap-2">
+                                                {statusIcons[mission.status]}
+                                                {mission.status}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right font-mono">{mission.duration}</TableCell>
+                                        <TableCell className="font-mono">{mission.droneId}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            </div>
         </div>
     );
 }
