@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -44,7 +45,7 @@ export default function FleetPage() {
 
   const [missionProgress, setMissionProgress] = useState(72);
   const [timeRemaining, setTimeRemaining] = useState(18 * 60); // in seconds
-  const [pathIndex, setPathIndex] = useState(0);
+  const [eta, setEta] = useState('');
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -68,11 +69,25 @@ export default function FleetPage() {
       
       if (anyInMission) {
           setMissionProgress(p => (p < 100 ? p + 0.05 : 100));
-          setTimeRemaining(t => (t > 0 ? t - 1 : 0));
+          setTimeRemaining(t => {
+            const newTime = t > 0 ? t - 1 : 0;
+            // Also update ETA here
+            const newEtaDate = new Date(Date.now() + newTime * 1000);
+            setEta(newEtaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            return newTime;
+          });
       }
 
     }, 2000); // Slower updates for more realistic movement
     return () => clearInterval(interval);
+  }, []);
+
+  // Set initial ETA on client mount
+  useEffect(() => {
+      if (timeRemaining > 0) {
+          const etaDate = new Date(Date.now() + timeRemaining * 1000);
+          setEta(etaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      }
   }, []);
 
   const getStatusColor = (status: Drone['status']) => {
@@ -130,7 +145,7 @@ export default function FleetPage() {
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-bold font-mono">{formatTime(timeRemaining)}</div>
-                                <p className="text-xs text-muted-foreground">ETA: {new Date(Date.now() + timeRemaining * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                <p className="text-xs text-muted-foreground">ETA: {eta || '...'}</p>
                             </CardContent>
                         </Card>
                         <Card>
