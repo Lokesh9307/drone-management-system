@@ -13,27 +13,31 @@ import { Pause, Play, StopCircle, BatteryFull, BatteryMedium, BatteryLow, MapPin
 export default function FleetPage() {
   const [drones, setDrones] = useState<Drone[]>(initialDrones);
   const [missionProgress, setMissionProgress] = useState(72);
-  const [timeRemaining, setTimeRemaining] = useState(18);
+  const [timeRemaining, setTimeRemaining] = useState(18 * 60); // in seconds
 
   useEffect(() => {
     const interval = setInterval(() => {
       setDrones(prevDrones =>
         prevDrones.map(drone => {
           if (drone.status === 'In-mission') {
-            const batteryDrain = Math.random() * 0.5;
+            const batteryDrain = Math.random() * 0.1;
             const newBattery = Math.max(0, drone.battery - batteryDrain);
             return { ...drone, battery: newBattery };
           }
           return drone;
         })
       );
+      
+      const inMissionDrones = drones.some(d => d.status === 'In-mission');
 
-      setMissionProgress(p => (p < 100 ? p + 0.1 : 100));
-      setTimeRemaining(t => (t > 0 ? t - 1/60 : 0));
+      if (inMissionDrones) {
+          setMissionProgress(p => (p < 100 ? p + 0.05 : 100));
+          setTimeRemaining(t => (t > 0 ? t - 1 : 0));
+      }
 
     }, 1000);
     return () => clearInterval(interval);
-  }, []);
+  }, [drones]);
 
   const getStatusColor = (status: Drone['status']) => {
     switch (status) {
@@ -48,6 +52,12 @@ export default function FleetPage() {
     if (level > 70) return <BatteryFull className="text-green-500" />;
     if (level > 30) return <BatteryMedium className="text-yellow-500" />;
     return <BatteryLow className="text-red-500" />;
+  }
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }
 
   return (
@@ -78,8 +88,8 @@ export default function FleetPage() {
                                 <CardTitle className="text-sm font-medium">Est. Time Remaining</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold">{timeRemaining.toFixed(0)} min</div>
-                                <p className="text-xs text-muted-foreground">ETA: {new Date(Date.now() + timeRemaining * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                                <div className="text-2xl font-bold font-mono">{formatTime(timeRemaining)}</div>
+                                <p className="text-xs text-muted-foreground">ETA: {new Date(Date.now() + timeRemaining * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                             </CardContent>
                         </Card>
                         <Card>
