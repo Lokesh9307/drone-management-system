@@ -6,7 +6,7 @@ import { divIcon, type Map } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Plane } from 'lucide-react';
 import type { Drone } from '@/lib/data';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 type SimulatedDrone = Drone & {
   position: [number, number];
@@ -15,16 +15,6 @@ type SimulatedDrone = Drone & {
 
 interface FleetMapProps {
   drones: SimulatedDrone[];
-}
-
-// Custom hook to calculate the center of the map based on active drones
-function useMapCenter(drones: SimulatedDrone[]): [number, number] {
-    if (drones.length === 0) {
-        return [34.0522, -118.2437]; // Default to LA if no drones
-    }
-    const avgLat = drones.reduce((sum, drone) => sum + drone.position[0], 0) / drones.length;
-    const avgLng = drones.reduce((sum, drone) => sum + drone.position[1], 0) / drones.length;
-    return [avgLat, avgLng];
 }
 
 const droneIcon = divIcon({
@@ -37,6 +27,7 @@ const droneIcon = divIcon({
     iconSize: [24, 24],
     iconAnchor: [12, 12],
 });
+
 
 function MapUpdater({ drones, center }: { drones: SimulatedDrone[], center: [number, number] }) {
     const map = useMap();
@@ -64,12 +55,23 @@ function MapUpdater({ drones, center }: { drones: SimulatedDrone[], center: [num
     );
 }
 
+// Custom hook to calculate the center of the map based on active drones
+function useMapCenter(drones: SimulatedDrone[]): [number, number] {
+    return useMemo(() => {
+        if (drones.length === 0) {
+            return [34.0522, -118.2437]; // Default to LA if no drones
+        }
+        const avgLat = drones.reduce((sum, drone) => sum + drone.position[0], 0) / drones.length;
+        const avgLng = drones.reduce((sum, drone) => sum + drone.position[1], 0) / drones.length;
+        return [avgLat, avgLng];
+    }, [drones]);
+}
+
 export default function FleetMap({ drones }: FleetMapProps) {
   const mapCenter = useMapCenter(drones);
-  const mapRef = useRef<Map>(null);
-
+  
   return (
-    <MapContainer center={mapCenter} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }} ref={mapRef}>
+    <MapContainer center={mapCenter} zoom={13} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
