@@ -54,7 +54,7 @@ const formatTime = (seconds: number) => {
 
 const MemoizedFleetMap = React.memo(FleetMap);
 
-function MissionStatusUpdater({ children }: { children: (drones: SimulatedDrone[], missionProgress: number, timeRemaining: number, eta: string) => React.ReactNode }) {
+export default function FleetPage() {
     const [drones, setDrones] = useState<SimulatedDrone[]>(() =>
         initialDrones.map(drone => {
             const mission = missions.find(m => m.droneId === drone.id && m.status === 'In-progress');
@@ -110,97 +110,87 @@ function MissionStatusUpdater({ children }: { children: (drones: SimulatedDrone[
         }
     }, [timeRemaining]);
 
+    const activeDrones = drones.filter(d => d.status === 'In-mission');
 
-    return <>{children(drones, missionProgress, timeRemaining, eta)}</>;
-}
-
-export default function FleetPage() {
     return (
         <div className="flex flex-col gap-6">
             <div className="flex items-center gap-4">
                 <Plane className="size-8 text-primary" />
                 <h1 className="font-headline text-3xl font-bold tracking-tight">Fleet Management</h1>
             </div>
-            <MissionStatusUpdater>
-                {(drones, missionProgress, timeRemaining, eta) => {
-                    const activeDrones = drones.filter(d => d.status === 'In-mission');
-                    return (
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                            <div className="lg:col-span-2">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Real-Time Mission Monitoring</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="aspect-video w-full overflow-hidden rounded-lg border">
+                                <MemoizedFleetMap drones={activeDrones} />
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <Card>
-                                    <CardHeader>
-                                        <CardTitle>Real-Time Mission Monitoring</CardTitle>
+                                    <CardHeader className="pb-2">
+                                        <CardTitle className="text-sm font-medium">Mission Progress</CardTitle>
                                     </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <div className="aspect-video w-full overflow-hidden rounded-lg border">
-                                            <MemoizedFleetMap drones={activeDrones} />
-                                        </div>
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                            <Card>
-                                                <CardHeader className="pb-2">
-                                                    <CardTitle className="text-sm font-medium">Mission Progress</CardTitle>
-                                                </CardHeader>
-                                                <CardContent>
-                                                    <div className="text-2xl font-bold">{missionProgress.toFixed(1)}%</div>
-                                                    <Progress value={missionProgress} className="mt-2 h-2" />
-                                                </CardContent>
-                                            </Card>
-                                            <Card>
-                                                <CardHeader className="pb-2">
-                                                    <CardTitle className="text-sm font-medium">Est. Time Remaining</CardTitle>
-                                                </CardHeader>
-                                                <CardContent>
-                                                    <div className="text-2xl font-bold font-mono">{formatTime(timeRemaining)}</div>
-                                                    <p className="text-xs text-muted-foreground">ETA: {eta || '...'}</p>
-                                                </CardContent>
-                                            </Card>
-                                            <Card>
-                                                <CardHeader className="pb-2">
-                                                    <CardTitle className="text-sm font-medium">Mission Controls</CardTitle>
-                                                </CardHeader>
-                                                <CardContent className="flex items-center gap-2">
-                                                    <Button variant="outline" size="icon"><Pause className="size-4" /></Button>
-                                                    <Button variant="outline" size="icon"><Play className="size-4" /></Button>
-                                                    <Button variant="destructive" size="icon"><StopCircle className="size-4" /></Button>
-                                                </CardContent>
-                                            </Card>
-                                        </div>
+                                    <CardContent>
+                                        <div className="text-2xl font-bold">{missionProgress.toFixed(1)}%</div>
+                                        <Progress value={missionProgress} className="mt-2 h-2" />
+                                    </CardContent>
+                                </Card>
+                                <Card>
+                                    <CardHeader className="pb-2">
+                                        <CardTitle className="text-sm font-medium">Est. Time Remaining</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="text-2xl font-bold font-mono">{formatTime(timeRemaining)}</div>
+                                        <p className="text-xs text-muted-foreground">ETA: {eta || '...'}</p>
+                                    </CardContent>
+                                </Card>
+                                <Card>
+                                    <CardHeader className="pb-2">
+                                        <CardTitle className="text-sm font-medium">Mission Controls</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="flex items-center gap-2">
+                                        <Button variant="outline" size="icon"><Pause className="size-4" /></Button>
+                                        <Button variant="outline" size="icon"><Play className="size-4" /></Button>
+                                        <Button variant="destructive" size="icon"><StopCircle className="size-4" /></Button>
                                     </CardContent>
                                 </Card>
                             </div>
-                            <div className="lg:col-span-1">
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Drone Inventory</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4 max-h-[70vh] overflow-y-auto">
-                                        {drones.map(drone => (
-                                            <Card key={drone.id} className="p-4 flex flex-col gap-3">
-                                                <div className="flex items-center justify-between">
-                                                    <p className="font-semibold font-headline">{drone.id}</p>
-                                                    <Badge variant="outline" className={getStatusColor(drone.status)}>{drone.status}</Badge>
-                                                </div>
-                                                <p className="text-sm text-muted-foreground">{drone.model}</p>
-                                                <div className="flex items-center justify-between text-sm">
-                                                    <div className="flex items-center gap-2">
-                                                        {getBatteryIcon(drone.battery)}
-                                                        <span>{drone.battery.toFixed(0)}%</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                                        <MapPin className="size-4" />
-                                                        <span>{drone.location}</span>
-                                                    </div>
-                                                </div>
-                                                <Progress value={drone.battery} className="h-2" />
-                                            </Card>
-                                        ))}
-                                    </CardContent>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="lg:col-span-1">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Drone Inventory</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 max-h-[70vh] overflow-y-auto">
+                            {drones.map(drone => (
+                                <Card key={drone.id} className="p-4 flex flex-col gap-3">
+                                    <div className="flex items-center justify-between">
+                                        <p className="font-semibold font-headline">{drone.id}</p>
+                                        <Badge variant="outline" className={getStatusColor(drone.status)}>{drone.status}</Badge>
+                                    </div>
+                                    <p className="text-sm text-muted-foreground">{drone.model}</p>
+                                    <div className="flex items-center justify-between text-sm">
+                                        <div className="flex items-center gap-2">
+                                            {getBatteryIcon(drone.battery)}
+                                            <span>{drone.battery.toFixed(0)}%</span>
+                                        </div>
+                                        <div className="flex items-center gap-2 text-muted-foreground">
+                                            <MapPin className="size-4" />
+                                            <span>{drone.location}</span>
+                                        </div>
+                                    </div>
+                                    <Progress value={drone.battery} className="h-2" />
                                 </Card>
-                            </div>
-                        </div>
-                    );
-                }}
-            </MissionStatusUpdater>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
         </div>
     );
 }
