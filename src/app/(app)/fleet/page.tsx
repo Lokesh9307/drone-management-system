@@ -1,8 +1,6 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import dynamic from 'next/dynamic';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -11,12 +9,6 @@ import type { Drone } from '@/lib/data';
 import { drones as initialDrones, missions } from '@/lib/data';
 import { Pause, Play, StopCircle, BatteryFull, BatteryMedium, BatteryLow, MapPin, Plane } from 'lucide-react';
 import React from 'react';
-
-// Dynamically import the map component to ensure it's client-side only
-const FleetMap = dynamic(() => import('@/components/fleet/map'), { 
-    ssr: false,
-    loading: () => <div className="aspect-video w-full bg-muted animate-pulse" />
-});
 
 // Define a type for our simulated drone that includes position
 export type SimulatedDrone = Drone & {
@@ -51,8 +43,6 @@ const formatTime = (seconds: number) => {
     const secs = Math.floor(seconds % 60);
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
 }
-
-const MemoizedFleetMap = React.memo(FleetMap);
 
 export default function FleetPage() {
     const [drones, setDrones] = useState<SimulatedDrone[]>(() =>
@@ -125,8 +115,8 @@ export default function FleetPage() {
                             <CardTitle>Real-Time Mission Monitoring</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="aspect-video w-full overflow-hidden rounded-lg border">
-                                <MemoizedFleetMap drones={activeDrones} />
+                            <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted animate-pulse">
+                                {/* Map Placeholder */}
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <Card>

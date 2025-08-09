@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 
-import "leaflet/dist/leaflet.css"
 
 export const metadata: Metadata = {
   title: 'DroneDash',
