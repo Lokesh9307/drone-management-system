@@ -6,14 +6,14 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar"
-import { Bot, History, LayoutDashboard, Plane, FileText } from "lucide-react"
+import { Bot, BarChart, History, LayoutDashboard, Plane, FileText } from "lucide-react"
 import Link from "next/link"
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/fleet", label: "Fleet", icon: Plane },
   { href: "/missions", label: "Missions", icon: History },
-  { href: "/analytics-report", label: "Analytics & Report", icon: FileText },
+  { href: "/analytics-report", label: "Analytics", icon: BarChart },
   { href: "/optimize", label: "Optimize Path", icon: Bot },
 ]
 
