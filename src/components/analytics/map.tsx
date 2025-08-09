@@ -1,10 +1,8 @@
 
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
-import "leaflet-defaulticon-compatibility";
+import { Map, Marker, Overlay } from 'pigeon-maps';
+import { useState } from 'react';
 
 type AnalyticsMapProps = {
     locations: {
@@ -14,23 +12,31 @@ type AnalyticsMapProps = {
 }
 
 const AnalyticsMap = ({ locations }: AnalyticsMapProps) => {
+    const [tooltip, setTooltip] = useState<{ name: string; position: [number, number] } | null>(null);
+
     // Default center to the first location or a default coordinate
     const mapCenter = locations.length > 0 ? locations[0].position : [51.505, -0.09] as [number, number];
 
     return (
-        <MapContainer center={mapCenter} zoom={4} scrollWheelZoom={true} style={{ height: '100%', width: '100%' }}>
-            <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            />
+        <Map defaultCenter={mapCenter} defaultZoom={4}>
             {locations.map((location, idx) => (
-                <Marker key={idx} position={location.position}>
-                    <Popup>
-                        {location.name}
-                    </Popup>
-                </Marker>
+                <Marker 
+                    key={idx} 
+                    anchor={location.position} 
+                    color="hsl(var(--primary))"
+                    onMouseOver={() => setTooltip({ name: location.name, position: location.position })}
+                    onMouseOut={() => setTooltip(null)}
+                />
             ))}
-        </MapContainer>
+
+            {tooltip && (
+                 <Overlay anchor={tooltip.position} offset={[0, -20]}>
+                    <div className="bg-popover text-popover-foreground rounded-md px-2 py-1 text-sm shadow-md">
+                        {tooltip.name}
+                    </div>
+                </Overlay>
+            )}
+        </Map>
     );
 };
 

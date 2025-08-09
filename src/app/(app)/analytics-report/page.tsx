@@ -9,7 +9,10 @@ import { missions, dashboardStats } from "@/lib/data";
 import { Activity, Sigma, Plane, Clock, BarChart } from "lucide-react";
 
 // Dynamically import the map component to ensure it's only client-side
-const AnalyticsMap = dynamic(() => import('@/components/analytics/map'), { ssr: false });
+const AnalyticsMap = dynamic(() => import('@/components/analytics/map'), { 
+  ssr: false,
+  loading: () => <div className="h-[400px] w-full rounded-lg bg-muted animate-pulse" />,
+});
 
 export default function AnalyticsReportPage() {
   const kpis = [
@@ -38,7 +41,7 @@ export default function AnalyticsReportPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-4">
           <BarChart className="size-8 text-primary" />
-          <h1 className="font-headline text-3xl font-bold tracking-tight">Analytics & Report</h1>
+          <h1 className="font-headline text-3xl font-bold tracking-tight">Analytics &amp; Report</h1>
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
         {kpis.map((kpi) => (

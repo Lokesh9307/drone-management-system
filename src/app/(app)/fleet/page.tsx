@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -8,7 +9,11 @@ import { Button } from '@/components/ui/button';
 import type { Drone } from '@/lib/data';
 import { drones as initialDrones, missions } from '@/lib/data';
 import { Pause, Play, StopCircle, BatteryFull, BatteryMedium, BatteryLow, MapPin, Plane } from 'lucide-react';
-import React from 'react';
+
+const FleetMap = dynamic(() => import('@/components/fleet/map'), { 
+    ssr: false,
+    loading: () => <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted animate-pulse" />
+});
 
 // Define a type for our simulated drone that includes position
 export type SimulatedDrone = Drone & {
@@ -83,10 +88,7 @@ export default function FleetPage() {
 
             if (anyInMission) {
                 setMissionProgress(p => (p < 100 ? p + 0.05 : 100));
-                setTimeRemaining(t => {
-                    const newTime = t > 0 ? t - 1 : 0;
-                    return newTime;
-                });
+                setTimeRemaining(t => (t > 0 ? t - 1 : 0));
             }
 
         }, 2000);
@@ -97,6 +99,8 @@ export default function FleetPage() {
         if (timeRemaining > 0) {
             const etaDate = new Date(Date.now() + timeRemaining * 1000);
             setEta(etaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        } else {
+            setEta('Complete');
         }
     }, [timeRemaining]);
 
@@ -115,8 +119,8 @@ export default function FleetPage() {
                             <CardTitle>Real-Time Mission Monitoring</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="aspect-video w-full overflow-hidden rounded-lg border bg-muted animate-pulse">
-                                {/* Map Placeholder */}
+                           <div className="aspect-video w-full overflow-hidden rounded-lg border">
+                                <FleetMap drones={activeDrones} />
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 <Card>
