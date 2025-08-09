@@ -13,7 +13,6 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/fleet", label: "Fleet", icon: Plane },
   { href: "/missions", label: "Missions", icon: History },
-  { href: "/analytics-report", label: "Analytics", icon: BarChart },
   { href: "/optimize", label: "Optimize Path", icon: Bot },
 ]
 
